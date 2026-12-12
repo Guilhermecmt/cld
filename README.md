@@ -1,6 +1,8 @@
-# cld
+<p align="center"><img src="assets/cld.png" width="128" alt="Ícone do cld"></p>
 
-**Abra o Claude Code no Windows com um comando e caia direto no chat.**
+<h1 align="center">cld</h1>
+
+<p align="center"><b>Abra o Claude Code no Windows com um comando e caia direto no chat.</b></p>
 
 Digite `cld` em qualquer pasta e uma janela nova do Windows Terminal abre com o [Claude Code](https://claude.com/claude-code) já rodando ali. Se o Claude perguntar se você confia na pasta, o `cld` responde por você.
 
@@ -41,16 +43,17 @@ Quer também um atalho **"Claude Code"** na Área de Trabalho? Use este no lugar
 
 O instalador:
 
-1. copia `cld.cmd` e `cld-confiar.ps1` para `%USERPROFILE%\.local\bin` (a mesma pasta do instalador oficial do Claude Code);
+1. copia `cld.cmd`, `cld-confiar.ps1` e o ícone para `%USERPROFILE%\.local\bin` (a mesma pasta do instalador oficial do Claude Code);
 2. coloca essa pasta no seu PATH, se ainda não estiver;
-3. com `-Atalho`, cria o atalho na Área de Trabalho, com o ícone do Claude.
+3. cria o atalho **cld** no Menu Iniciar, para ele aparecer com ícone na busca do Windows;
+4. com `-Atalho`, cria também o atalho na Área de Trabalho.
 
 Depois, abra um terminal novo.
 
 <details>
 <summary>Prefere instalar à mão?</summary>
 
-Baixe [`cld.cmd`](cld.cmd) e [`cld-confiar.ps1`](cld-confiar.ps1) e coloque os dois **na mesma pasta**, de preferência uma que esteja no PATH. Pronto.
+Baixe [`cld.cmd`](cld.cmd) e [`cld-confiar.ps1`](cld-confiar.ps1) e coloque os dois **na mesma pasta**, de preferência uma que esteja no PATH. Para ter o ícone na busca, crie um atalho para o `cld.cmd` em `%APPDATA%\Microsoft\Windows\Start Menu\Programs` usando [`assets/cld.ico`](assets/cld.ico).
 
 </details>
 
@@ -61,7 +64,7 @@ Baixe [`cld.cmd`](cld.cmd) e [`cld-confiar.ps1`](cld-confiar.ps1) e coloque os d
 | `cld` | Abre o Claude na pasta onde você está |
 | `cld C:\dev\projeto` | Abre o Claude na pasta indicada |
 
-Também funciona pelo **Executar** (`Win + R` → `cld`) e pelo atalho da Área de Trabalho.
+Também funciona pela **busca do Windows** (aperte `Win`, digite `cld`), pelo **Executar** (`Win + R` → `cld`) e pelo atalho da Área de Trabalho.
 
 ## Precisa de
 
@@ -99,7 +102,12 @@ Get-Content $env:TEMP\cld-confiar.log -Tail 5
 
 ## Desinstalar
 
-Apague `cld.cmd` e `cld-confiar.ps1` de `%USERPROFILE%\.local\bin` e, se criou, o atalho "Claude Code" da Área de Trabalho.
+```powershell
+Remove-Item "$env:USERPROFILE\.local\bin\cld.cmd", "$env:USERPROFILE\.local\bin\cld-confiar.ps1", "$env:USERPROFILE\.local\bin\cld.ico"
+Remove-Item "$([Environment]::GetFolderPath('Programs'))\cld.lnk"
+```
+
+Se criou o atalho "Claude Code" na Área de Trabalho, apague-o também.
 
 ## Licença
 
@@ -119,7 +127,7 @@ irm https://raw.githubusercontent.com/Guilhermecmt/cld/main/install.ps1 | iex
 
 Add a desktop shortcut with `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Guilhermecmt/cld/main/install.ps1))) -Atalho`.
 
-**Use**: `cld` opens Claude in the current folder; `cld C:\path` opens it there.
+**Use**: `cld` opens Claude in the current folder; `cld C:\path` opens it there. The installer also adds a `cld` Start Menu shortcut, so it shows up with its icon in Windows search.
 
 **How it works**: the helper attaches to the new Claude process's own console, reads its screen, and only when "Yes, I trust this folder" is visible does it select that option, check that it is selected, and press Enter. Keys never go to whatever window is in focus, and nothing is pressed when the folder is already trusted.
 

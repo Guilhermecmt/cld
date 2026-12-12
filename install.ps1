@@ -17,7 +17,22 @@ foreach ($arquivo in 'cld.cmd', 'cld-confiar.ps1') {
   $texto = $texto -replace "`r?`n", "`r`n"
   [IO.File]::WriteAllText((Join-Path $destino $arquivo), $texto, (New-Object Text.UTF8Encoding $false))
 }
+$icone = Join-Path $destino 'cld.ico'
+Invoke-WebRequest -UseBasicParsing -Uri "$base/assets/cld.ico" -OutFile $icone
 Write-Host "cld instalado em $destino" -ForegroundColor Green
+
+function New-Atalho([string]$lnk) {
+  $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+  $s.TargetPath = Join-Path $destino 'cld.cmd'
+  $s.WorkingDirectory = $env:USERPROFILE
+  $s.WindowStyle = 7  # minimizado: o cmd intermediario nao pisca na tela
+  $s.IconLocation = "$icone,0"
+  $s.Description = 'Abre o Claude Code no Windows Terminal'
+  $s.Save()
+}
+
+# Atalho no Menu Iniciar: e ele que a busca do Windows mostra, com o icone.
+New-Atalho (Join-Path ([Environment]::GetFolderPath('Programs')) 'cld.lnk')
 
 # Poe a pasta no PATH do usuario, se ainda nao estiver.
 $pathUsuario = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -30,14 +45,7 @@ if ($partes -notcontains $destino.TrimEnd('\')) {
 
 if ($Atalho) {
   $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Claude Code.lnk'
-  $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-  $s.TargetPath = Join-Path $destino 'cld.cmd'
-  $s.WorkingDirectory = $env:USERPROFILE
-  $s.WindowStyle = 7  # minimizado: o cmd intermediario nao pisca na tela
-  $claudeExe = Join-Path $destino 'claude.exe'
-  if (Test-Path $claudeExe) { $s.IconLocation = "$claudeExe,0" }
-  $s.Description = 'Abre o Claude Code no Windows Terminal'
-  $s.Save()
+  New-Atalho $lnk
   Write-Host "Atalho criado: $lnk" -ForegroundColor Green
 }
 

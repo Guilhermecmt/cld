@@ -12,7 +12,10 @@ $destino = Join-Path $env:USERPROFILE '.local\bin'
 
 New-Item -ItemType Directory -Force -Path $destino | Out-Null
 foreach ($arquivo in 'cld.cmd', 'cld-confiar.ps1') {
-  Invoke-WebRequest -UseBasicParsing -Uri "$base/$arquivo" -OutFile (Join-Path $destino $arquivo)
+  $texto = (Invoke-WebRequest -UseBasicParsing -Uri "$base/$arquivo").Content
+  # O GitHub entrega com fim de linha LF; o cmd.exe prefere CRLF.
+  $texto = $texto -replace "`r?`n", "`r`n"
+  [IO.File]::WriteAllText((Join-Path $destino $arquivo), $texto, (New-Object Text.UTF8Encoding $false))
 }
 Write-Host "cld instalado em $destino" -ForegroundColor Green
 
